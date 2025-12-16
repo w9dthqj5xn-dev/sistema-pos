@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Producto - Sistema POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-pencil"></i> Editar Producto: {{ producto.codigo }}</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Código</label>
+                        <input type="text" class="form-control" value="{{ producto.codigo }}" disabled>
+                        <small class="form-text text-muted">El código no puede ser modificado</small>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nombre" class="form-label">Nombre *</label>
+                            <input type="text" class="form-control" id="nombre" name="nombre" value="{{ producto.nombre }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="categoria" class="form-label">Categoría</label>
+                            <input type="text" class="form-control" id="categoria" name="categoria" value="{{ producto.categoria or '' }}" list="categorias">
+                            <datalist id="categorias">
+                                <option value="Alimentos">
+                                <option value="Bebidas">
+                                <option value="Limpieza">
+                                <option value="Electrónicos">
+                            </datalist>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <textarea class="form-control" id="descripcion" name="descripcion" rows="3">{{ producto.descripcion or '' }}</textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="precio_compra" class="form-label">Precio Compra *</label>
+                            <input type="number" class="form-control" id="precio_compra" name="precio_compra" 
+                                   step="0.01" min="0" value="{{ producto.precio_compra }}" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="precio_venta" class="form-label">Precio Venta *</label>
+                            <input type="number" class="form-control" id="precio_venta" name="precio_venta" 
+                                   step="0.01" min="0" value="{{ producto.precio_venta }}" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="unidad_medida" class="form-label">Unidad de Medida</label>
+                            <select class="form-select" id="unidad_medida" name="unidad_medida">
+                                <option value="unidad" {% if producto.unidad_medida == 'unidad' %}selected{% endif %}>Unidad</option>
+                                <option value="caja" {% if producto.unidad_medida == 'caja' %}selected{% endif %}>Caja</option>
+                                <option value="libra" {% if producto.unidad_medida == 'libra' %}selected{% endif %}>Libra</option>
+                                <option value="litro" {% if producto.unidad_medida == 'litro' %}selected{% endif %}>Litro</option>
+                                <option value="metro" {% if producto.unidad_medida == 'metro' %}selected{% endif %}>Metro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="stock_minimo" class="form-label">Stock Mínimo</label>
+                        <input type="number" class="form-control" id="stock_minimo" name="stock_minimo" 
+                               min="0" value="{{ producto.stock_minimo }}">
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="aplica_itbis" name="aplica_itbis" 
+                               {% if producto.aplica_itbis %}checked{% endif %}>
+                        <label class="form-check-label" for="aplica_itbis">
+                            Aplica ITBIS (18%)
+                        </label>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('productos.lista') }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-box"></i> Inventario Actual
+            </div>
+            <div class="card-body">
+                <h3 class="text-center">{{ producto.stock_actual }} {{ producto.unidad_medida }}</h3>
+                <p class="text-center text-muted small">Stock actual</p>
+                <a href="{{ url_for('inventario.ajustar', producto_id=producto.id) }}" class="btn btn-outline-primary btn-sm w-100">
+                    <i class="bi bi-pencil"></i> Ajustar Inventario
+                </a>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <i class="bi bi-calculator"></i> Información Financiera
+            </div>
+            <div class="card-body">
+                <p class="small mb-1"><strong>Margen:</strong> {{ "%.2f"|format(producto.margen_beneficio) }}%</p>
+                <p class="small mb-1"><strong>Precio con ITBIS:</strong> RD$ {{ "%.2f"|format(producto.precio_con_itbis) }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Balance General{% endblock %}
+{% block content %}<h1>Balance General</h1>
+<p>Total Activos: RD$ {{ "%.2f"|format(total_activos) }}</p>
+<p>Total Pasivos: RD$ {{ "%.2f"|format(total_pasivos) }}</p>{% endblock %}

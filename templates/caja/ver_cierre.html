@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Cierre de Caja - Sistema POS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-receipt"></i> Cierre de Caja</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <p><strong>Cajero:</strong> {{ cierre.cajero.nombre_completo }}</p>
+        <p><strong>Apertura:</strong> {{ cierre.fecha_apertura.strftime('%d/%m/%Y %H:%M') }}</p>
+        <p><strong>Cierre:</strong> {{ cierre.fecha_cierre.strftime('%d/%m/%Y %H:%M') }}</p>
+        
+        <hr>
+        
+        <h5>Resumen</h5>
+        <p><strong>Monto Inicial:</strong> RD$ {{ "%.2f"|format(cierre.monto_inicial) }}</p>
+        <p><strong>Total Efectivo:</strong> RD$ {{ "%.2f"|format(cierre.total_efectivo) }}</p>
+        <p><strong>Total Tarjeta:</strong> RD$ {{ "%.2f"|format(cierre.total_tarjeta) }}</p>
+        <p><strong>Total Transferencia:</strong> RD$ {{ "%.2f"|format(cierre.total_transferencia) }}</p>
+        <p><strong>Total Ventas:</strong> RD$ {{ "%.2f"|format(cierre.total_ventas) }}</p>
+        <p><strong>Monto Esperado:</strong> RD$ {{ "%.2f"|format(cierre.monto_esperado) }}</p>
+        <p><strong>Monto Contado:</strong> RD$ {{ "%.2f"|format(cierre.monto_contado) }}</p>
+        <p class="h5"><strong>Diferencia:</strong> RD$ {{ "%.2f"|format(cierre.diferencia) }}</p>
+        
+        {% if cierre.observaciones %}
+        <p><strong>Observaciones:</strong> {{ cierre.observaciones }}</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Ajustar Inventario - Sistema POS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-pencil"></i> Ajustar Inventario: {{ producto.nombre }}</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Stock Actual</label>
+                        <input type="text" class="form-control" value="{{ inventario.cantidad }}" disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="nueva_cantidad" class="form-label">Nueva Cantidad *</label>
+                        <input type="number" class="form-control" id="nueva_cantidad" name="nueva_cantidad" 
+                               value="{{ inventario.cantidad }}" min="0" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="motivo" class="form-label">Motivo *</label>
+                        <select class="form-select" id="motivo" name="motivo" required>
+                            <option value="Ajuste de inventario">Ajuste de inventario</option>
+                            <option value="Corrección de error">Corrección de error</option>
+                            <option value="Daño o pérdida">Daño o pérdida</option>
+                            <option value="Devolución">Devolución</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="observaciones" class="form-label">Observaciones</label>
+                        <textarea class="form-control" id="observaciones" name="observaciones" rows="3"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Guardar Ajuste
+                    </button>
+                    <a href="{{ url_for('inventario.lista') }}" class="btn btn-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

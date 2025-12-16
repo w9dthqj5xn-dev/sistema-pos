@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Productos - Sistema POS{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-box-seam"></i> Productos</h1>
+    {% if current_user.is_gerente() %}
+    <a href="{{ url_for('productos.crear') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Nuevo Producto
+    </a>
+    {% endif %}
+</div>
+
+<!-- Filtros -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-5">
+                <input type="text" name="q" class="form-control" placeholder="Buscar por código o nombre..." value="{{ busqueda }}">
+            </div>
+            <div class="col-md-4">
+                <select name="categoria" class="form-select">
+                    <option value="">Todas las categorías</option>
+                    {% for cat in categorias %}
+                    <option value="{{ cat }}" {% if categoria_filtro == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Buscar</button>
+                <a href="{{ url_for('productos.lista') }}" class="btn btn-secondary"><i class="bi bi-x-circle"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabla de productos -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Precio Venta</th>
+                        <th>Stock</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in productos.items %}
+                    <tr>
+                        <td><code>{{ producto.codigo }}</code></td>
+                        <td>{{ producto.nombre }}</td>
+                        <td>{{ producto.categoria or '-' }}</td>
+                        <td>RD$ {{ "%.2f"|format(producto.precio_venta) }}</td>
+                        <td>
+                            {% if producto.stock_bajo %}
+                            <span class="badge bg-warning">{{ producto.stock_actual }}</span>
+                            {% else %}
+                            <span class="badge bg-success">{{ producto.stock_actual }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if producto.activo %}
+                            <span class="badge bg-success">Activo</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if current_user.is_gerente() %}
+                            <a href="{{ url_for('productos.editar', id=producto.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">No hay productos registrados</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginación -->
+        {% if productos.pages > 1 %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if productos.has_prev %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('productos.lista', page=productos.prev_num, q=busqueda, categoria=categoria_filtro) }}">Anterior</a></li>
+                {% endif %}
+                
+                {% for page_num in productos.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                    {% if page_num %}
+                    <li class="page-item {% if page_num == productos.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('productos.lista', page=page_num, q=busqueda, categoria=categoria_filtro) }}">{{ page_num }}</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if productos.has_next %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('productos.lista', page=productos.next_num, q=busqueda, categoria=categoria_filtro) }}">Siguiente</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

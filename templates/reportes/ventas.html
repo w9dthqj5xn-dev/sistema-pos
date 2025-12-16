@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Reporte de Ventas - Sistema POS{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-receipt"></i> Reporte de Ventas</h1>
+    <a href="{{ url_for('reportes.index') }}" class="btn btn-secondary">Volver</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Fecha Desde</label>
+                <input type="date" name="fecha_desde" class="form-control" value="{{ fecha_desde }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Fecha Hasta</label>
+                <input type="date" name="fecha_hasta" class="form-control" value="{{ fecha_hasta }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Método de Pago</label>
+                <select name="metodo_pago" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="efectivo" {% if metodo_pago == 'efectivo' %}selected{% endif %}>Efectivo</option>
+                    <option value="tarjeta" {% if metodo_pago == 'tarjeta' %}selected{% endif %}>Tarjeta</option>
+                    <option value="transferencia" {% if metodo_pago == 'transferencia' %}selected{% endif %}>Transferencia</option>
+                    <option value="credito" {% if metodo_pago == 'credito' %}selected{% endif %}>Crédito</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">&nbsp;</label>
+                <button type="submit" class="btn btn-primary d-block w-100"><i class="bi bi-search"></i> Filtrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Facturas</h6>
+                <h3>{{ total_facturas }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Ventas</h6>
+                <h3 class="text-success">RD$ {{ "%.2f"|format(total_ventas) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total ITBIS</h6>
+                <h3>RD$ {{ "%.2f"|format(total_itbis) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Promedio Venta</h6>
+                <h3>RD$ {{ "%.2f"|format(promedio_venta) }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Subtotal</th>
+                        <th>ITBIS</th>
+                        <th>Total</th>
+                        <th>Método Pago</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for factura in facturas %}
+                    <tr>
+                        <td><a href="{{ url_for('facturas.ver', id=factura.id) }}">{{ factura.numero }}</a></td>
+                        <td>{{ factura.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>{{ factura.cliente_nombre }}</td>
+                        <td>RD$ {{ "%.2f"|format(factura.subtotal) }}</td>
+                        <td>RD$ {{ "%.2f"|format(factura.itbis) }}</td>
+                        <td><strong>RD$ {{ "%.2f"|format(factura.total) }}</strong></td>
+                        <td>
+                            {% if factura.metodo_pago == 'efectivo' %}
+                            <span class="badge badge-success">Efectivo</span>
+                            {% elif factura.metodo_pago == 'tarjeta' %}
+                            <span class="badge badge-info">Tarjeta</span>
+                            {% elif factura.metodo_pago == 'transferencia' %}
+                            <span class="badge badge-primary">Transferencia</span>
+                            {% else %}
+                            <span class="badge badge-warning">Crédito</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if factura.estado == 'pagada' %}
+                            <span class="badge badge-success">Pagada</span>
+                            {% else %}
+                            <span class="badge badge-warning">Pendiente</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

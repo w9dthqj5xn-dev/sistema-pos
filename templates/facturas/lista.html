@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Facturas - Sistema POS{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-receipt"></i> Facturas</h1>
+    <a href="{{ url_for('facturas.crear') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Nueva Factura
+    </a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-5">
+                <input type="text" name="q" class="form-control" placeholder="Buscar..." value="{{ busqueda }}">
+            </div>
+            <div class="col-md-4">
+                <select name="estado" class="form-select">
+                    <option value="">Todos los estados</option>
+                    <option value="pagada" {% if estado_filtro == 'pagada' %}selected{% endif %}>Pagada</option>
+                    <option value="pendiente" {% if estado_filtro == 'pendiente' %}selected{% endif %}>Pendiente</option>
+                    <option value="anulada" {% if estado_filtro == 'anulada' %}selected{% endif %}>Anulada</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Buscar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Cliente</th>
+                        <th>Fecha</th>
+                        <th>Total</th>
+                        <th>Método Pago</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for factura in facturas.items %}
+                    <tr>
+                        <td><strong>{{ factura.numero }}</strong></td>
+                        <td>{{ factura.cliente_nombre }}</td>
+                        <td>{{ factura.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>RD$ {{ "%.2f"|format(factura.total) }}</td>
+                        <td><span class="badge bg-info">{{ factura.metodo_pago }}</span></td>
+                        <td>
+                            {% if factura.estado == 'pagada' %}
+                            <span class="badge bg-success">Pagada</span>
+                            {% elif factura.estado == 'pendiente' %}
+                            <span class="badge bg-warning">Pendiente</span>
+                            {% else %}
+                            <span class="badge bg-danger">Anulada</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('facturas.ver', id=factura.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

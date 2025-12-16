@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Factura {{ factura.numero }} - Sistema POS{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between">
+    <h1><i class="bi bi-receipt"></i> Factura {{ factura.numero }}</h1>
+    <div>
+        <a href="{{ url_for('facturas.imprimir', id=factura.id) }}" class="btn btn-outline-primary" target="_blank">
+            <i class="bi bi-printer"></i> Imprimir
+        </a>
+        {% if factura.estado != 'anulada' and current_user.is_gerente() %}
+        <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalAnular">
+            <i class="bi bi-x-circle"></i> Anular
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h5>Datos del Cliente</h5>
+                <p><strong>Nombre:</strong> {{ factura.cliente_nombre }}</p>
+                <p><strong>Fecha:</strong> {{ factura.fecha.strftime('%d/%m/%Y %H:%M') }}</p>
+                
+                <hr>
+                
+                <h5>Productos</h5>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for detalle in factura.detalles %}
+                        <tr>
+                            <td>{{ detalle.producto_nombre }}</td>
+                            <td>{{ detalle.cantidad }}</td>
+                            <td>RD$ {{ "%.2f"|format(detalle.precio_unitario) }}</td>
+                            <td>RD$ {{ "%.2f"|format(detalle.total) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5>Totales</h5>
+                <p><strong>Subtotal:</strong> RD$ {{ "%.2f"|format(factura.subtotal) }}</p>
+                <p><strong>ITBIS:</strong> RD$ {{ "%.2f"|format(factura.itbis) }}</p>
+                <p class="h4"><strong>Total:</strong> RD$ {{ "%.2f"|format(factura.total) }}</p>
+                <p><strong>Estado:</strong> 
+                    {% if factura.estado == 'pagada' %}
+                    <span class="badge bg-success">Pagada</span>
+                    {% elif factura.estado == 'pendiente' %}
+                    <span class="badge bg-warning">Pendiente</span>
+                    {% else %}
+                    <span class="badge bg-danger">Anulada</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

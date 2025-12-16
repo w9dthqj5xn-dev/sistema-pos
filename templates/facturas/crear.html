@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}Nueva Factura - Sistema POS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-plus-circle"></i> Nueva Factura</h1>
+</div>
+
+<form method="POST" id="formFactura">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-3">
+                <div class="card-header">Datos del Cliente</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="cliente_nombre" class="form-label">Nombre *</label>
+                            <input type="text" class="form-control" id="cliente_nombre" name="cliente_nombre" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="cliente_telefono" class="form-label">Teléfono</label>
+                            <input type="text" class="form-control" id="cliente_telefono" name="cliente_telefono">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Productos</div>
+                <div class="card-body">
+                    <div id="productos-lista"></div>
+                    <button type="button" class="btn btn-outline-primary" onclick="agregarProducto()">
+                        <i class="bi bi-plus"></i> Agregar Producto
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">Resumen</div>
+                <div class="card-body">
+                    <p><strong>Subtotal:</strong> <span id="subtotal">RD$ 0.00</span></p>
+                    <p><strong>ITBIS:</strong> <span id="itbis">RD$ 0.00</span></p>
+                    <p><strong>Total:</strong> <span id="total" class="h4">RD$ 0.00</span></p>
+                    
+                    <hr>
+                    
+                    <div class="mb-3">
+                        <label for="metodo_pago" class="form-label">Método de Pago</label>
+                        <select class="form-select" id="metodo_pago" name="metodo_pago" required>
+                            <option value="efectivo">Efectivo</option>
+                            <option value="tarjeta">Tarjeta</option>
+                            <option value="transferencia">Transferencia</option>
+                            <option value="credito">Crédito</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-check-circle"></i> Crear Factura
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let contadorProductos = 0;
+
+function agregarProducto() {
+    contadorProductos++;
+    const html = `
+        <div class="producto-item card mb-2" id="producto-${contadorProductos}">
+            <div class="card-body">
+                <div class="row align-items-end">
+                    <div class="col-md-4 mb-2">
+                        <label class="form-label">Producto</label>
+                        <select class="form-select producto-select" name="producto_id[]" 
+                                onchange="actualizarProducto(${contadorProductos})" required>
+                            <option value="">Seleccionar...</option>
+                            {% for producto in productos %}
+                            <option value="{{ producto.id }}" 
+                                    data-precio="{{ producto.precio_venta }}"
+                                    data-stock="{{ producto.inventario.stock if producto.inventario else 0 }}"
+                                    data-itbis="{{ '1' if producto.aplica_itbis else '0' }}">
+                                {{ producto.nombre }} - RD$ {{ "%.2f"|format(producto.precio_venta) }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label">Cantidad</label>
+                        <input type="number" class="form-control cantidad-input" 
+                               name="cantidad[]" 
+                               min="1" value="1" 
+                               onchange="calcularTotales()" required>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label">Precio</label>
+                        <input type="number" class="form-control precio-input" 
+                               name="precio[]" 
+                               step="0.01" min="0" 
+                               onchange="calcularTotales()" readonly>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <label class="form-label">Subtotal</label>
+                        <input type="text" class="form-control subtotal-input" readonly>
+                        <input type="hidden" name="descuento[]" value="0">
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <button type="button" class="btn btn-danger btn-sm w-100" 
+                                onclick="eliminarProducto(${contadorProductos})">
+                            <i class="bi bi-trash"></i> Eliminar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('productos-lista').insertAdjacentHTML('beforeend', html);
+}
+
+function actualizarProducto(id) {
+    const item = document.getElementById(`producto-${id}`);
+    const select = item.querySelector('.producto-select');
+    const option = select.options[select.selectedIndex];
+    const precioInput = item.querySelector('.precio-input');
+    
+    if (option.value) {
+        const precio = parseFloat(option.dataset.precio);
+        precioInput.value = precio.toFixed(2);
+        calcularTotales();
+    } else {
+        precioInput.value = '';
+        calcularTotales();
+    }
+}
+
+function eliminarProducto(id) {
+    document.getElementById(`producto-${id}`).remove();
+    calcularTotales();
+}
+
+function calcularTotales() {
+    let subtotal = 0;
+    let itbis = 0;
+    
+    document.querySelectorAll('.producto-item').forEach(item => {
+        const select = item.querySelector('.producto-select');
+        const cantidad = parseFloat(item.querySelector('.cantidad-input').value) || 0;
+        const precio = parseFloat(item.querySelector('.precio-input').value) || 0;
+        const subtotalItem = cantidad * precio;
+        
+        // Actualizar subtotal del item
+        item.querySelector('.subtotal-input').value = 'RD$ ' + subtotalItem.toFixed(2);
+        
+        // Sumar al subtotal general
+        subtotal += subtotalItem;
+        
+        // Si aplica ITBIS
+        const option = select.options[select.selectedIndex];
+        if (option && option.dataset.itbis === '1') {
+            itbis += subtotalItem * 0.18;
+        }
+    });
+    
+    const total = subtotal + itbis;
+    
+    document.getElementById('subtotal').textContent = 'RD$ ' + subtotal.toFixed(2);
+    document.getElementById('itbis').textContent = 'RD$ ' + itbis.toFixed(2);
+    document.getElementById('total').textContent = 'RD$ ' + total.toFixed(2);
+}
+
+// Validación antes de enviar
+document.getElementById('formFactura').addEventListener('submit', function(e) {
+    const productos = document.querySelectorAll('.producto-item');
+    
+    if (productos.length === 0) {
+        e.preventDefault();
+        alert('Debes agregar al menos un producto a la factura');
+        return false;
+    }
+    
+    // Verificar que todos los productos tengan cantidad y precio
+    let valido = true;
+    productos.forEach(item => {
+        const select = item.querySelector('.producto-select');
+        const cantidad = item.querySelector('.cantidad-input').value;
+        const precio = item.querySelector('.precio-input').value;
+        
+        if (!select.value || !cantidad || !precio) {
+            valido = false;
+        }
+    });
+    
+    if (!valido) {
+        e.preventDefault();
+        alert('Todos los productos deben tener producto, cantidad y precio válidos');
+        return false;
+    }
+});
+
+// Agregar un producto por defecto al cargar
+window.addEventListener('DOMContentLoaded', function() {
+    agregarProducto();
+});
+</script>
+{% endblock %}

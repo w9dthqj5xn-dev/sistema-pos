@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Abrir Caja - Sistema POS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-unlock"></i> Abrir Caja</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="monto_inicial" class="form-label">Monto Inicial *</label>
+                        <input type="number" class="form-control" id="monto_inicial" name="monto_inicial" 
+                               step="0.01" min="0" value="0" required>
+                        <small class="form-text text-muted">Dinero en efectivo con el que inicia la caja</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="observaciones" class="form-label">Observaciones</label>
+                        <textarea class="form-control" id="observaciones" name="observaciones" rows="3"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-unlock"></i> Abrir Caja
+                    </button>
+                    <a href="{{ url_for('cajeros.index') }}" class="btn btn-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

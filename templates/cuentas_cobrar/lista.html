@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Cuentas por Cobrar - Sistema POS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-cash-coin"></i> Cuentas por Cobrar</h1>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="card stat-card">
+            <div class="card-body">
+                <h5>Total Pendiente</h5>
+                <h3>RD$ {{ "%.2f"|format(total_pendiente) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card stat-card danger">
+            <div class="card-body">
+                <h5>Total Vencido</h5>
+                <h3>RD$ {{ "%.2f"|format(total_vencido) }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Factura</th>
+                        <th>Monto Total</th>
+                        <th>Saldo Pendiente</th>
+                        <th>Vencimiento</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cuenta in cuentas.items %}
+                    <tr>
+                        <td>{{ cuenta.cliente_nombre }}</td>
+                        <td>{{ cuenta.factura.numero }}</td>
+                        <td>RD$ {{ "%.2f"|format(cuenta.monto_total) }}</td>
+                        <td>RD$ {{ "%.2f"|format(cuenta.saldo_pendiente) }}</td>
+                        <td>{{ cuenta.fecha_vencimiento.strftime('%d/%m/%Y') }}</td>
+                        <td>
+                            {% if cuenta.estado == 'pagada' %}
+                            <span class="badge bg-success">Pagada</span>
+                            {% elif cuenta.estado == 'vencida' %}
+                            <span class="badge bg-danger">Vencida</span>
+                            {% else %}
+                            <span class="badge bg-warning">Pendiente</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('cuentas_cobrar.ver', id=cuenta.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

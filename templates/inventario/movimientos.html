@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Movimientos de Inventario - Sistema POS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-arrow-left-right"></i> Movimientos de Inventario</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Producto</th>
+                        <th>Tipo</th>
+                        <th>Cantidad</th>
+                        <th>Motivo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for mov in movimientos.items %}
+                    <tr>
+                        <td>{{ mov.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>{{ mov.producto.nombre }}</td>
+                        <td>
+                            {% if mov.tipo == 'entrada' %}
+                            <span class="badge bg-success">Entrada</span>
+                            {% else %}
+                            <span class="badge bg-danger">Salida</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ mov.cantidad }}</td>
+                        <td>{{ mov.motivo }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

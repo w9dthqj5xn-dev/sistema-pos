@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Activar Licencia - Sistema POS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-key"></i> Gestión de Licencia</h1>
+</div>
+
+{% if licencia and licencia.esta_activa %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-check-circle"></i> Licencia Activa
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Empresa:</strong> {{ licencia.nombre_empresa }}</p>
+                        <p><strong>RNC:</strong> {{ licencia.rnc_empresa or 'No especificado' }}</p>
+                        <p><strong>Código:</strong> <code>{{ licencia.codigo_licencia }}</code></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Tipo:</strong> <span class="badge bg-primary">{{ licencia.tipo_licencia|title }}</span></p>
+                        <p><strong>Activada:</strong> {{ licencia.fecha_activacion.strftime('%d/%m/%Y') }}</p>
+                        {% if licencia.dias_restantes %}
+                        <p><strong>Días restantes:</strong> {{ licencia.dias_restantes }} días</p>
+                        {% else %}
+                        <p><strong>Vigencia:</strong> <span class="badge bg-success">Permanente</span></p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle"></i> <strong>Atención:</strong> El sistema no tiene una licencia activa. 
+    Por favor, activa tu licencia para continuar usando el sistema.
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-key"></i> Activar Nueva Licencia
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="codigo_licencia" class="form-label">Código de Licencia *</label>
+                        <input type="text" class="form-control" id="codigo_licencia" name="codigo_licencia" 
+                               placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" required maxlength="29">
+                        <small class="form-text text-muted">Formato: XXXXX-XXXXX-XXXXX-XXXXX-XXXXX</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="nombre_empresa" class="form-label">Nombre de la Empresa *</label>
+                        <input type="text" class="form-control" id="nombre_empresa" name="nombre_empresa" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="rnc" class="form-label">RNC</label>
+                            <input type="text" class="form-control" id="rnc" name="rnc">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="telefono" class="form-label">Teléfono</label>
+                            <input type="text" class="form-control" id="telefono" name="telefono">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email de Contacto</label>
+                        <input type="email" class="form-control" id="email" name="email">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Activar Licencia
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> Información
+            </div>
+            <div class="card-body">
+                <p><strong>¿Cómo obtener una licencia?</strong></p>
+                <p class="small">Contacta a nuestro equipo de ventas para adquirir tu código de licencia.</p>
+                
+                <hr>
+                
+                <p><strong>Soporte:</strong></p>
+                <p class="small mb-1"><i class="bi bi-envelope"></i> soporte@sistema-pos.com</p>
+                <p class="small mb-0"><i class="bi bi-telephone"></i> 809-000-0000</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

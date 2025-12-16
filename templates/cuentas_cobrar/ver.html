@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Cuenta por Cobrar - Sistema POS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-cash-coin"></i> Cuenta por Cobrar: {{ cuenta.cliente_nombre }}</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Información de la Cuenta</div>
+            <div class="card-body">
+                <p><strong>Cliente:</strong> {{ cuenta.cliente_nombre }}</p>
+                <p><strong>Factura:</strong> {{ cuenta.factura.numero }}</p>
+                <p><strong>Monto Total:</strong> RD$ {{ "%.2f"|format(cuenta.monto_total) }}</p>
+                <p><strong>Monto Pagado:</strong> RD$ {{ "%.2f"|format(cuenta.monto_pagado) }}</p>
+                <p><strong>Saldo Pendiente:</strong> RD$ {{ "%.2f"|format(cuenta.saldo_pendiente) }}</p>
+                <p><strong>Vencimiento:</strong> {{ cuenta.fecha_vencimiento.strftime('%d/%m/%Y') }}</p>
+                
+                <hr>
+                
+                <h5>Historial de Pagos</h5>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Monto</th>
+                            <th>Método</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pago in cuenta.pagos %}
+                        <tr>
+                            <td>{{ pago.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td>RD$ {{ "%.2f"|format(pago.monto) }}</td>
+                            <td>{{ pago.metodo_pago }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        {% if cuenta.estado != 'pagada' %}
+        <div class="card">
+            <div class="card-header">Registrar Pago</div>
+            <div class="card-body">
+                <a href="{{ url_for('cuentas_cobrar.pagar', id=cuenta.id) }}" class="btn btn-primary w-100">
+                    <i class="bi bi-cash"></i> Registrar Pago
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

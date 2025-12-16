@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Productos Más Vendidos - Sistema POS{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-bar-chart"></i> Productos Más Vendidos</h1>
+    <a href="{{ url_for('reportes.index') }}" class="btn btn-secondary">Volver</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Fecha Desde</label>
+                <input type="date" name="fecha_desde" class="form-control" value="{{ fecha_desde }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Fecha Hasta</label>
+                <input type="date" name="fecha_hasta" class="form-control" value="{{ fecha_hasta }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Límite</label>
+                <select name="limite" class="form-select">
+                    <option value="10" {% if limite == 10 %}selected{% endif %}>Top 10</option>
+                    <option value="20" {% if limite == 20 %}selected{% endif %}>Top 20</option>
+                    <option value="50" {% if limite == 50 %}selected{% endif %}>Top 50</option>
+                    <option value="100" {% if limite == 100 %}selected{% endif %}>Top 100</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">&nbsp;</label>
+                <button type="submit" class="btn btn-primary d-block w-100"><i class="bi bi-search"></i> Filtrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Producto</th>
+                        <th>Código</th>
+                        <th>Cantidad Vendida</th>
+                        <th>Total Ventas</th>
+                        <th>Precio Promedio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in productos %}
+                    <tr>
+                        <td><strong>{{ loop.index }}</strong></td>
+                        <td>{{ item.nombre }}</td>
+                        <td>{{ item.codigo }}</td>
+                        <td><span class="badge badge-primary">{{ item.cantidad_vendida }}</span></td>
+                        <td><strong>RD$ {{ "%.2f"|format(item.total_ventas) }}</strong></td>
+                        <td>RD$ {{ "%.2f"|format(item.precio_promedio) }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% if not productos %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No hay datos para el período seleccionado</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

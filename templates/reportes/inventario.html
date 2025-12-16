@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Reporte de Inventario - Sistema POS{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-box"></i> Reporte de Inventario</h1>
+    <a href="{{ url_for('reportes.index') }}" class="btn btn-secondary">Volver</a>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Productos</h6>
+                <h3>{{ total_productos }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Unidades</h6>
+                <h3>{{ total_unidades }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Valor Compra</h6>
+                <h3>RD$ {{ "%.2f"|format(total_valor_compra) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Stock Bajo</h6>
+                <h3 class="text-danger">{{ productos_bajo_stock }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-8">
+                <select name="categoria" class="form-select">
+                    <option value="">Todas las categorías</option>
+                    {% for cat in categorias %}
+                    <option value="{{ cat }}" {% if categoria_filtro == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Filtrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Código</th>
+                        <th>Categoría</th>
+                        <th>Stock</th>
+                        <th>Stock Mínimo</th>
+                        <th>Precio Compra</th>
+                        <th>Precio Venta</th>
+                        <th>Valor Stock</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in productos %}
+                    <tr>
+                        <td><strong>{{ item.Producto.nombre }}</strong></td>
+                        <td>{{ item.Producto.codigo }}</td>
+                        <td>{{ item.Producto.categoria or '-' }}</td>
+                        <td>
+                            {% if item.Inventario.cantidad <= item.Producto.stock_minimo %}
+                            <span class="badge badge-danger">{{ item.Inventario.cantidad }}</span>
+                            {% else %}
+                            {{ item.Inventario.cantidad }}
+                            {% endif %}
+                        </td>
+                        <td>{{ item.Producto.stock_minimo }}</td>
+                        <td>RD$ {{ "%.2f"|format(item.Producto.precio_compra) }}</td>
+                        <td>RD$ {{ "%.2f"|format(item.Producto.precio_venta) }}</td>
+                        <td>RD$ {{ "%.2f"|format(item.Inventario.cantidad * item.Producto.precio_compra) }}</td>
+                        <td>
+                            {% if item.Inventario.cantidad <= 0 %}
+                            <span class="badge badge-danger">Sin Stock</span>
+                            {% elif item.Inventario.cantidad <= item.Producto.stock_minimo %}
+                            <span class="badge badge-warning">Stock Bajo</span>
+                            {% else %}
+                            <span class="badge badge-success">Normal</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

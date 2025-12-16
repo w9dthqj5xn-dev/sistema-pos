@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Historial de Caja - Sistema POS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-clock-history"></i> Historial de Cierres de Caja</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Cajero</th>
+                        <th>Apertura</th>
+                        <th>Cierre</th>
+                        <th>Monto Inicial</th>
+                        <th>Total Ventas</th>
+                        <th>Diferencia</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cierre in cierres.items %}
+                    <tr>
+                        <td>{{ cierre.cajero.nombre_completo }}</td>
+                        <td>{{ cierre.fecha_apertura.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>{{ cierre.fecha_cierre.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>RD$ {{ "%.2f"|format(cierre.monto_inicial) }}</td>
+                        <td>RD$ {{ "%.2f"|format(cierre.total_ventas) }}</td>
+                        <td>
+                            {% if cierre.diferencia == 0 %}
+                            <span class="badge bg-success">RD$ 0.00</span>
+                            {% else %}
+                            <span class="badge bg-warning">RD$ {{ "%.2f"|format(cierre.diferencia) }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('cajeros.ver_cierre', id=cierre.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

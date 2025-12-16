@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Reporte de Cuentas por Cobrar - Sistema POS{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-cash-coin"></i> Reporte de Cuentas por Cobrar</h1>
+    <a href="{{ url_for('reportes.index') }}" class="btn btn-secondary">Volver</a>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Cuentas</h6>
+                <h3>{{ total_cuentas }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Saldo Pendiente</h6>
+                <h3 class="text-danger">RD$ {{ "%.2f"|format(total_pendiente) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Vencidas</h6>
+                <h3 class="text-warning">{{ cuentas_vencidas }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Al Día</h6>
+                <h3 class="text-success">{{ cuentas_al_dia }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-8">
+                <select name="estado" class="form-select">
+                    <option value="">Todos los estados</option>
+                    <option value="pendiente" {% if estado_filtro == 'pendiente' %}selected{% endif %}>Pendientes</option>
+                    <option value="pagada" {% if estado_filtro == 'pagada' %}selected{% endif %}>Pagadas</option>
+                    <option value="vencida" {% if estado_filtro == 'vencida' %}selected{% endif %}>Vencidas</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Filtrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Factura</th>
+                        <th>Cliente</th>
+                        <th>Fecha Emisión</th>
+                        <th>Fecha Vencimiento</th>
+                        <th>Monto Total</th>
+                        <th>Saldo Pendiente</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cuenta in cuentas %}
+                    <tr>
+                        <td><a href="{{ url_for('facturas.ver', id=cuenta.factura_id) }}">{{ cuenta.factura.numero }}</a></td>
+                        <td>{{ cuenta.factura.cliente_nombre }}</td>
+                        <td>{{ cuenta.fecha_emision.strftime('%d/%m/%Y') }}</td>
+                        <td>{{ cuenta.fecha_vencimiento.strftime('%d/%m/%Y') }}</td>
+                        <td>RD$ {{ "%.2f"|format(cuenta.monto_total) }}</td>
+                        <td><strong>RD$ {{ "%.2f"|format(cuenta.saldo_pendiente) }}</strong></td>
+                        <td>
+                            {% if cuenta.estado == 'pagada' %}
+                            <span class="badge badge-success">Pagada</span>
+                            {% elif cuenta.estado == 'vencida' %}
+                            <span class="badge badge-danger">Vencida</span>
+                            {% else %}
+                            <span class="badge badge-warning">Pendiente</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if cuenta.estado != 'pagada' %}
+                            <a href="{{ url_for('cuentas_cobrar.registrar_pago', id=cuenta.id) }}" class="btn btn-sm btn-primary">Registrar Pago</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

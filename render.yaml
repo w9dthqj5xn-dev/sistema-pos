@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: sistema-pos
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.9.6
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sistema-pos-db
+          property: connectionString
+      - key: FLASK_ENV
+        value: production
+
+databases:
+  - name: sistema-pos-db
+    databaseName: sistema_pos
+    user: sistema_pos_user
