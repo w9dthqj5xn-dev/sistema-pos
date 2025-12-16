@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema POS - Marketing Slides</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        
+        .slide {
+            width: 1080px;
+            height: 1080px;
+            margin: 20px auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 80px;
+            text-align: center;
+            page-break-after: always;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        /* Slide 1 - Portada */
+        .slide-1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .slide-1 h1 {
+            font-size: 72px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .slide-1 .subtitle {
+            font-size: 36px;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+        
+        .slide-1 .features {
+            font-size: 28px;
+            line-height: 1.8;
+            margin-top: 40px;
+        }
+        
+        .emoji {
+            font-size: 48px;
+            margin: 20px 0;
+        }
+        
+        /* Slide 2 - Problema */
+        .slide-2 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .slide-2 h2 {
+            font-size: 56px;
+            margin-bottom: 50px;
+            font-weight: bold;
+        }
+        
+        .slide-2 .problem {
+            font-size: 32px;
+            line-height: 1.6;
+            background: rgba(255,255,255,0.2);
+            padding: 30px;
+            border-radius: 20px;
+            margin: 20px 0;
+        }
+        
+        /* Slide 3 - Solución */
+        .slide-3 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        .slide-3 h2 {
+            font-size: 56px;
+            margin-bottom: 50px;
+            font-weight: bold;
+        }
+        
+        .slide-3 .solution {
+            font-size: 38px;
+            margin-bottom: 40px;
+            font-weight: bold;
+        }
+        
+        .slide-3 .benefit {
+            font-size: 28px;
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 15px 0;
+        }
+        
+        /* Slide 4 - Módulos */
+        .slide-4 {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: #333;
+        }
+        
+        .slide-4 h2 {
+            font-size: 56px;
+            margin-bottom: 40px;
+            font-weight: bold;
+        }
+        
+        .slide-4 .modules {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+        }
+        
+        .slide-4 .module {
+            background: rgba(255,255,255,0.9);
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        /* Slide 5 - Características */
+        .slide-5 {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+            color: white;
+        }
+        
+        .slide-5 h2 {
+            font-size: 56px;
+            margin-bottom: 50px;
+            font-weight: bold;
+        }
+        
+        .slide-5 .feature-item {
+            font-size: 32px;
+            margin: 25px 0;
+            text-align: left;
+            padding-left: 60px;
+        }
+        
+        .slide-5 .feature-item::before {
+            content: "✓";
+            margin-left: -60px;
+            margin-right: 20px;
+            font-size: 40px;
+            font-weight: bold;
+        }
+        
+        /* Slide 6 - Precio */
+        .slide-6 {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+        }
+        
+        .slide-6 h2 {
+            font-size: 56px;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+        
+        .slide-6 .price {
+            font-size: 100px;
+            font-weight: bold;
+            color: #e91e63;
+            margin: 30px 0;
+        }
+        
+        .slide-6 .offer {
+            font-size: 32px;
+            background: rgba(233, 30, 99, 0.2);
+            padding: 30px;
+            border-radius: 20px;
+            margin: 30px 0;
+            font-weight: bold;
+        }
+        
+        /* Slide 7 - CTA */
+        .slide-7 {
+            background: linear-gradient(135deg, #ff6b6b 0%, #4ecdc4 100%);
+            color: white;
+        }
+        
+        .slide-7 h2 {
+            font-size: 64px;
+            margin-bottom: 50px;
+            font-weight: bold;
+        }
+        
+        .slide-7 .cta {
+            font-size: 36px;
+            margin: 30px 0;
+            line-height: 1.6;
+        }
+        
+        .slide-7 .contact {
+            font-size: 42px;
+            background: rgba(255,255,255,0.3);
+            padding: 40px;
+            border-radius: 20px;
+            margin-top: 50px;
+            font-weight: bold;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .slide {
+                margin: 0;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Slide 1: Portada -->
+<div class="slide slide-1">
+    <div class="emoji">💼</div>
+    <h1>SISTEMA POS</h1>
+    <div class="subtitle">Punto de Venta Profesional</div>
+    <div class="features">
+        ✨ 9 Módulos Completos<br>
+        🚀 Fácil de Usar<br>
+        💰 Pago Único
+    </div>
+</div>
+
+<!-- Slide 2: Problema -->
+<div class="slide slide-2">
+    <h2>¿Tu negocio sufre de...?</h2>
+    <div class="problem">😰 Pérdida de ventas por mal control</div>
+    <div class="problem">📝 Facturación manual y lenta</div>
+    <div class="problem">❌ Inventario desorganizado</div>
+    <div class="problem">💸 Cuentas por cobrar olvidadas</div>
+</div>
+
+<!-- Slide 3: Solución -->
+<div class="slide slide-3">
+    <h2>¡Tenemos la Solución! 🎯</h2>
+    <div class="solution">Sistema POS Completo</div>
+    <div class="benefit">✅ Control total de tu negocio</div>
+    <div class="benefit">⚡ Facturación en segundos</div>
+    <div class="benefit">📊 Reportes automáticos</div>
+    <div class="benefit">💡 Alertas inteligentes</div>
+</div>
+
+<!-- Slide 4: Módulos -->
+<div class="slide slide-4">
+    <h2>9 Módulos Incluidos 📦</h2>
+    <div class="modules">
+        <div class="module">🧾 Facturación</div>
+        <div class="module">📦 Productos</div>
+        <div class="module">📊 Inventario</div>
+        <div class="module">💰 Cuentas x Cobrar</div>
+        <div class="module">💵 Caja</div>
+        <div class="module">📈 Reportes</div>
+        <div class="module">🧮 Contabilidad</div>
+        <div class="module">👥 Usuarios</div>
+        <div class="module">🔐 Licencias</div>
+    </div>
+</div>
+
+<!-- Slide 5: Características -->
+<div class="slide slide-5">
+    <h2>¿Por qué elegir nuestro sistema? 🌟</h2>
+    <div class="feature-item">Interfaz moderna y fácil</div>
+    <div class="feature-item">Funciona en cualquier dispositivo</div>
+    <div class="feature-item">Cálculo automático de impuestos</div>
+    <div class="feature-item">Control de permisos por rol</div>
+    <div class="feature-item">Sin mensualidades</div>
+    <div class="feature-item">Soporte técnico incluido</div>
+</div>
+
+<!-- Slide 6: Precio -->
+<div class="slide slide-6">
+    <h2>Inversión 💎</h2>
+    <div class="price">$XXX</div>
+    <div class="offer">
+        🎁 PAGO ÚNICO<br>
+        Sin mensualidades<br>
+        Licencia perpetua<br>
+        Actualizaciones incluidas
+    </div>
+</div>
+
+<!-- Slide 7: CTA -->
+<div class="slide slide-7">
+    <h2>¡Transforma tu negocio HOY! 🚀</h2>
+    <div class="cta">
+        📱 Demo gratis disponible<br>
+        💬 Instalación incluida<br>
+        👨‍💻 Capacitación personalizada
+    </div>
+    <div class="contact">
+        📞 829-868-8721<br>
+        📧 Negocioditalrd@icloud.com<br>
+        💬 WhatsApp disponible
+    </div>
+</div>
+
+</body>
+</html>
